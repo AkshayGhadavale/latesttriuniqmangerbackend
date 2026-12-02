@@ -19,7 +19,12 @@ if (!MONGODB_URI || !JWT_SECRET) {
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
-app.use(cors({ origin: CLIENT_ORIGIN || 'http://localhost:5173' }));
+// CLIENT_ORIGIN can hold several sites separated by commas (e.g. localhost + your Netlify address).
+const allowed = (CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+app.use(cors({
+  origin: (origin, cb) => cb(null, !origin || allowed.includes(origin)),
+  exposedHeaders: ['Content-Disposition'],
+}));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
@@ -58,6 +63,7 @@ async function seedAdmin() {
     console.log(`Created first admin user: ${ADMIN_EMAIL}`);
     return;
   }
+  console.log('Users already exist: ADMIN_EMAIL / ADMIN_PASSWORD in .env are only used the first time. To reset a password run: node scripts/reset-admin.js <email> <new password>');
   // Upgrade from version 1 (no roles): make sure at least one admin exists.
   if ((await User.countDocuments({ role: 'admin', active: true })) === 0) {
     const first = await User.findOne().sort({ createdAt: 1 });
