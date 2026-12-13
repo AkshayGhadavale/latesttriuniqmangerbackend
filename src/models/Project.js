@@ -49,6 +49,14 @@ const ProjectSchema = new mongoose.Schema(
       passwordStoredIn: { type: String, trim: true },
     },
 
+    // Profit distribution members (users who can receive profit share)
+    members: [{
+      userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+      name: { type: String, trim: true },
+      email: { type: String, trim: true },
+      addedAt: { type: Date, default: Date.now },
+    }],
+
     payments: [PaymentSchema],
     expenses: [ExpenseSchema],
     notes: { type: String, trim: true },

@@ -35,6 +35,7 @@ app.use('/api/import', requireAuth, require('./routes/import'));
 app.use('/api/reminders', requireAuth, require('./routes/reminders'));
 app.use('/api/activity', requireAuth, require('./routes/activity'));
 app.use('/api/backup', requireAuth, require('./routes/backup'));
+app.use('/api/profit-distribution', requireAuth, require('./routes/profitDistribution'));
 
 // In production, serve the built React app from the same server.
 if (process.env.NODE_ENV === 'production') {

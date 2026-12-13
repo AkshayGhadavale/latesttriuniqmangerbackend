@@ -12,7 +12,7 @@ const router = express.Router();
 // Only these fields can be written from the client (prevents mass-assignment).
 const FIELDS = [
   'name', 'clientName', 'clientContact', 'type', 'startDate', 'deliveryDate', 'status', 'value',
-  'domain', 'hosting', 'website', 'payments', 'expenses', 'notes',
+  'domain', 'hosting', 'website', 'payments', 'expenses', 'notes', 'members',
 ];
 function pick(body) {
   const out = {};
