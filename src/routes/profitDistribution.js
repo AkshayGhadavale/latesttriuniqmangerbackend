@@ -283,4 +283,22 @@ router.delete('/:projectId/members/:userId', requireRole('admin'), asyncH(async 
   res.json({ members: project.members });
 }));
 
+// DELETE /api/profit-distribution/:id - Delete a distribution (admin only)
+router.delete('/:id', requireRole('admin'), validId, asyncH(async (req, res) => {
+  const distribution = await ProfitDistribution.findById(req.params.id);
+  if (!distribution) return res.status(404).json({ error: 'Distribution not found' });
+
+  await distribution.deleteOne();
+
+  await activity.log(req, {
+    action: 'delete',
+    entity: 'profit-distribution',
+    entityId: distribution._id,
+    entityName: distribution.projectName,
+    summary: `Deleted profit distribution`,
+  });
+
+  res.json({ ok: true });
+}));
+
 module.exports = router;
