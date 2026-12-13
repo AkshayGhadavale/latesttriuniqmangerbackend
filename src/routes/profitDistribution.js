@@ -12,7 +12,8 @@ const router = express.Router();
 router.use(requireRole('member'));
 
 function validId(req, res, next) {
-  if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid id' });
+  const id = req.params.id || req.params.projectId;
+  if (!mongoose.isValidObjectId(id)) return res.status(400).json({ error: 'Invalid id' });
   next();
 }
 
