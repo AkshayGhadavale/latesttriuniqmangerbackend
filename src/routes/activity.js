@@ -12,7 +12,7 @@ router.get('/', asyncH(async (req, res) => {
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
   const q = {};
   if (req.query.entity) {
-    if (!['project', 'user', 'system'].includes(req.query.entity)) return res.status(400).json({ error: 'Invalid filter' });
+    if (!['project', 'user', 'system', 'profit-distribution'].includes(req.query.entity)) return res.status(400).json({ error: 'Invalid filter' });
     q.entity = req.query.entity;
   }
   if (req.query.entityId) q.entityId = String(req.query.entityId);

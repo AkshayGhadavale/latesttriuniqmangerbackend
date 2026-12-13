@@ -21,9 +21,9 @@ async function computeProjectProfit(projectId) {
   const project = await Project.findById(projectId).lean();
   if (!project) return null;
   const t = totals(project);
-  // Find latest distribution to get already allocated amount
-  const lastDist = await ProfitDistribution.findOne({ projectId }).sort({ createdAt: -1 }).lean();
-  const alreadyAllocated = lastDist?.totalAllocated || 0;
+  // Sum ALL distributions to get total already allocated
+  const allDistributions = await ProfitDistribution.find({ projectId }).lean();
+  const alreadyAllocated = allDistributions.reduce((sum, d) => sum + (d.totalAllocated || 0), 0);
   const availableProfit = Math.max(0, t.profit - alreadyAllocated);
   return {
     project,
