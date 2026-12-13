@@ -9,7 +9,6 @@ const activity = require('../services/activity');
 const { totals, inr } = require('../services/diff');
 
 const router = express.Router();
-router.use(requireRole('member'));
 
 function validId(req, res, next) {
   const id = req.params.id || req.params.projectId;
@@ -37,8 +36,14 @@ async function computeProjectProfit(projectId) {
   };
 }
 
+// GET /api/profit-distribution - Get all distributions (for dashboard)
+router.get('/', requireRole('member'), asyncH(async (_req, res) => {
+  const distributions = await ProfitDistribution.find().sort({ createdAt: -1 }).lean();
+  res.json(distributions);
+}));
+
 // GET /api/profit-distribution/:projectId - Get distribution history for a project
-router.get('/:projectId', validId, asyncH(async (req, res) => {
+router.get('/:projectId', requireRole('member'), validId, asyncH(async (req, res) => {
   const projectId = req.params.projectId;
   const project = await Project.findById(projectId).lean();
   if (!project) return res.status(404).json({ error: 'Project not found' });
@@ -55,14 +60,14 @@ router.get('/:projectId', validId, asyncH(async (req, res) => {
 }));
 
 // GET /api/profit-distribution/:projectId/available - Get available profit for distribution
-router.get('/:projectId/available', validId, asyncH(async (req, res) => {
+router.get('/:projectId/available', requireRole('member'), validId, asyncH(async (req, res) => {
   const profitInfo = await computeProjectProfit(req.params.projectId);
   if (!profitInfo) return res.status(404).json({ error: 'Project not found' });
   res.json(profitInfo);
 }));
 
-// POST /api/profit-distribution - Create a new distribution
-router.post('/', requireRole('member'), asyncH(async (req, res) => {
+// POST /api/profit-distribution - Create a new distribution (admin only)
+router.post('/', requireRole('admin'), asyncH(async (req, res) => {
   const { projectId, allocations, notes } = req.body;
   if (!projectId || !mongoose.isValidObjectId(projectId)) {
     return res.status(400).json({ error: 'Valid projectId is required' });
@@ -160,7 +165,7 @@ router.post('/', requireRole('member'), asyncH(async (req, res) => {
 }));
 
 // PUT /api/profit-distribution/:id - Update allocation (add payment, modify notes)
-router.put('/:id', requireRole('member'), validId, asyncH(async (req, res) => {
+router.put('/:id', requireRole('admin'), validId, asyncH(async (req, res) => {
   const { allocations, notes } = req.body;
 
   const distribution = await ProfitDistribution.findById(req.params.id);
@@ -215,7 +220,7 @@ router.put('/:id', requireRole('member'), validId, asyncH(async (req, res) => {
 }));
 
 // POST /api/profit-distribution/:projectId/members - Add member to project
-router.post('/:projectId/members', requireRole('member'), validId, asyncH(async (req, res) => {
+router.post('/:projectId/members', requireRole('admin'), validId, asyncH(async (req, res) => {
   const { userId } = req.body;
   if (!userId || !mongoose.isValidObjectId(userId)) {
     return res.status(400).json({ error: 'Valid userId is required' });
@@ -255,7 +260,7 @@ router.post('/:projectId/members', requireRole('member'), validId, asyncH(async 
 }));
 
 // DELETE /api/profit-distribution/:projectId/members/:userId - Remove member from project
-router.delete('/:projectId/members/:userId', requireRole('member'), asyncH(async (req, res) => {
+router.delete('/:projectId/members/:userId', requireRole('admin'), asyncH(async (req, res) => {
   const { projectId, userId } = req.params;
   if (!mongoose.isValidObjectId(projectId) || !mongoose.isValidObjectId(userId)) {
     return res.status(400).json({ error: 'Invalid id' });
