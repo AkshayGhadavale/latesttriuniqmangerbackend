@@ -77,4 +77,12 @@ function summarize(changes) {
 const changeText = (c) =>
   c.from && c.to ? `${c.field}: ${c.from} → ${c.to}` : c.to ? `${c.field}: ${c.to}` : c.from ? `${c.field}: ${c.from}` : c.field;
 
-module.exports = { diffProject, summarize, changeText, inr };
+// Compute project totals: value, received, expenses, balance, profit
+function totals(p) {
+  const received = (p.payments || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const expenses = (p.expenses || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const value = Number(p.value) || 0;
+  return { value, received, expenses, balance: value - received, profit: received - expenses };
+}
+
+module.exports = { diffProject, summarize, changeText, inr, totals };
